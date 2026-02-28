@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import fastifyCors from "@fastify/cors";
 import fastifySwagger from "@fastify/swagger";
 import fastifySwaggerUI from "@fastify/swagger-ui";
 import Fastify from "fastify";
@@ -36,6 +37,10 @@ await app.register(fastifySwagger, {
 
 await app.register(fastifySwaggerUI, {
   routePrefix: "/docs",
+});
+
+await app.register(fastifyCors, {
+  origin: ["http://localhost:3000", "http://localhost:8080"],
 });
 
 app.withTypeProvider<ZodTypeProvider>().route({
