@@ -1,16 +1,14 @@
 import "dotenv/config";
 
 import fastifyCors from "@fastify/cors";
-import fastifySwagger from "@fastify/swagger";
-import fastifySwaggerUI from "@fastify/swagger-ui";
+import fastifyApiReference from "@scalar/fastify-api-reference";
 import Fastify from "fastify";
 import {
-  jsonSchemaTransform,
   serializerCompiler,
   validatorCompiler,
   ZodTypeProvider,
 } from "fastify-type-provider-zod";
-import z from "zod";
+
 const app = Fastify({
   logger: true,
 });
@@ -18,49 +16,37 @@ const app = Fastify({
 app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 
-await app.register(fastifySwagger, {
-  openapi: {
-    info: {
-      title: "Bootcamp Treinos API",
-      description: "API para gerenciamento de treinos e exercícios",
-      version: "1.0.0",
-    },
-    servers: [
-      {
-        description: "Local server",
-        url: "http://localhost:8080",
-      },
-    ],
-  },
-  transform: jsonSchemaTransform,
-});
-
-await app.register(fastifySwaggerUI, {
-  routePrefix: "/docs",
-});
-
 await app.register(fastifyCors, {
   origin: ["http://localhost:3000", "http://localhost:8080"],
 });
 
+await app.register(fastifyApiReference, {
+  routePrefix: "/docs",
+  configuration: {
+    sources: [
+      {
+        title: "Bootcamp Treinos API",
+        slug: "bootcamp-treinos-api",
+        url: "/swagger.json",
+      },
+      {
+        title: "Auth API",
+        slug: "auth-api",
+        url: "/api/auth/open-api/generate-schema",
+      },
+    ],
+  },
+});
+
 app.withTypeProvider<ZodTypeProvider>().route({
   method: "GET",
-  url: "/",
+  url: "/swagger.json",
   // Define your schema
   schema: {
-    description: "Hello world",
-    tags: ["Hello world"],
-
-    response: {
-      200: z.object({
-        message: z.string(),
-      }),
-    },
+    hide: true,
   },
-  handler: () => {
-    return {
-      message: "Hello world",
-    };
+  handler: async () => {
+    return app.swagger();
   },
 });
 // Run the server!
