@@ -13,3 +13,5 @@ com o banco rodando e as .env betterauthsecret e betterauthseiladasquantas e a d
 `code  npx @better-auth/cli@1.4.18 generate`
 
 para gerar as tabelas necessarias do betterauth
+
+``code npx prisma db push`
