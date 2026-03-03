@@ -19,7 +19,8 @@ app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 
 await app.register(fastifyCors, {
-  origin: ["http://localhost:3000", "http://localhost:8081"],
+  origin: ["http://localhost:3000"],
+  credentials: true,
 });
 
 await app.register(fastifyApiReference, {
