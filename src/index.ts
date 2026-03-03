@@ -17,7 +17,7 @@ app.setValidatorCompiler(validatorCompiler);
 app.setSerializerCompiler(serializerCompiler);
 
 await app.register(fastifyCors, {
-  origin: ["http://localhost:3000", "http://localhost:8080"],
+  origin: ["http://localhost:3000", "http://localhost:8081"],
 });
 
 await app.register(fastifyApiReference, {
@@ -52,7 +52,7 @@ app.withTypeProvider<ZodTypeProvider>().route({
 // Run the server!
 try {
   // eslint-disable-next-line no-constant-binary-expression
-  await app.listen({ port: Number(process.env.PORT) ?? 8080 });
+  await app.listen({ port: Number(process.env.PORT) ?? 8081 });
 } catch (err) {
   app.log.error(err);
   process.exit(1);
