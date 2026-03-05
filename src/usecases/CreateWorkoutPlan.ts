@@ -1,6 +1,6 @@
-import { NotFoundError } from "../src/errors/index.js";
-import { WeekDay } from "../src/generated/prisma/enums.js";
-import { prisma } from "../src/lib/db.js";
+import { NotFoundError } from "../errors/index.js";
+import { WeekDay } from "../generated/prisma/enums.js";
+import { prisma } from "../lib/db.js";
 //Data Transfer Object
 interface InputDto {
   userId: string;
@@ -46,6 +46,7 @@ export default class CreateWorkoutPlan {
 
       const workoutPlan = await tx.workoutPlan.create({
         data: {
+          id: crypto.randomUUID(),
           name: dto.name,
           userId: dto.userId,
           isActive: true,
