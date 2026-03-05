@@ -15,3 +15,21 @@ com o banco rodando e as .env betterauthsecret e betterauthseiladasquantas e a d
 para gerar as tabelas necessarias do betterauth
 
 ``code npx prisma db push`
+
+camada controllers faz a validação de tipos de dados e nada de regra de negócio
+
+regra de negocio eu coloco na camada usecase/service
+
+![alt text](image.png)
+
+Screamin Architecture
+
+arquitetura hexagonal
+
+Transaction
+Atomicidade
+ACID
+
+não receba userId no body ou em qualquer lugar da requisição
+
+não coloque try catch no use case por que ele precisa estar na rota no CONTROLLER o use case só lança o controller lida com os erros, o use case só lança, n tem tem try catch
