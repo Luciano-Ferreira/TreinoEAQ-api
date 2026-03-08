@@ -39,3 +39,11 @@ Injeção de dependencia
 SOLID
 
 em banco de dados, horarios salvar sempre em UTC e não com fuso horario local
+
+opçoes de IA pra codar
+![alt text](image-1.png)
+
+mcp
+context7 mcp
+figma dev mode mcp
+serena mcp (economia de tokens)
