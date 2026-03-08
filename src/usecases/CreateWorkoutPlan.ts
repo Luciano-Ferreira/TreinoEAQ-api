@@ -1,7 +1,8 @@
 import { NotFoundError } from "../errors/index.js";
 import { WeekDay } from "../generated/prisma/enums.js";
 import { prisma } from "../lib/db.js";
-//Data Transfer Object
+
+// Data Transfer Object
 interface InputDto {
   userId: string;
   name: string;
@@ -10,6 +11,7 @@ interface InputDto {
     weekDay: WeekDay;
     isRest: boolean;
     estimatedDurationInSeconds: number;
+    coverImageUrl?: string;
     exercises: Array<{
       order: number;
       name: string;
@@ -20,30 +22,40 @@ interface InputDto {
   }>;
 }
 
-export interface OutputDto {
+interface OutputDto {
   id: string;
+  name: string;
+  workoutDays: Array<{
+    name: string;
+    weekDay: WeekDay;
+    isRest: boolean;
+    estimatedDurationInSeconds: number;
+    coverImageUrl: string | null;
+    exercises: Array<{
+      order: number;
+      name: string;
+      sets: number;
+      reps: number;
+      restTimeInSeconds: number;
+    }>;
+  }>;
 }
 
-export default class CreateWorkoutPlan {
-  async execute(dto: InputDto) {
-    const existingWorkoutPLan = await prisma.workoutPlan.findFirst({
+export class CreateWorkoutPlan {
+  async execute(dto: InputDto): Promise<OutputDto> {
+    const existingWorkoutPlan = await prisma.workoutPlan.findFirst({
       where: {
         isActive: true,
       },
     });
-
+    // Transaction - Atomicidade
     return prisma.$transaction(async (tx) => {
-      if (existingWorkoutPLan) {
+      if (existingWorkoutPlan) {
         await tx.workoutPlan.update({
-          where: {
-            id: existingWorkoutPLan.id,
-          },
-          data: {
-            isActive: false,
-          },
+          where: { id: existingWorkoutPlan.id },
+          data: { isActive: false },
         });
       }
-
       const workoutPlan = await tx.workoutPlan.create({
         data: {
           id: crypto.randomUUID(),
@@ -51,15 +63,16 @@ export default class CreateWorkoutPlan {
           userId: dto.userId,
           isActive: true,
           workoutDays: {
-            create: dto.workoutDays.map((day) => ({
-              name: day.name,
-              weekDay: day.weekDay,
-              isRest: day.isRest,
-              estimatedDurationInSeconds: day.estimatedDurationInSeconds,
+            create: dto.workoutDays.map((workoutDay) => ({
+              name: workoutDay.name,
+              weekDay: workoutDay.weekDay,
+              isRest: workoutDay.isRest,
+              estimatedDurationInSeconds: workoutDay.estimatedDurationInSeconds,
+              coverImageUrl: workoutDay.coverImageUrl,
               exercises: {
-                create: day.exercises.map((exercise) => ({
-                  order: exercise.order,
+                create: workoutDay.exercises.map((exercise) => ({
                   name: exercise.name,
+                  order: exercise.order,
                   sets: exercise.sets,
                   reps: exercise.reps,
                   restTimeInSeconds: exercise.restTimeInSeconds,
@@ -69,7 +82,6 @@ export default class CreateWorkoutPlan {
           },
         },
       });
-
       const result = await tx.workoutPlan.findUnique({
         where: { id: workoutPlan.id },
         include: {
@@ -80,12 +92,27 @@ export default class CreateWorkoutPlan {
           },
         },
       });
-
       if (!result) {
         throw new NotFoundError("Workout plan not found");
       }
-
-      return result;
+      return {
+        id: result.id,
+        name: result.name,
+        workoutDays: result.workoutDays.map((day) => ({
+          name: day.name,
+          weekDay: day.weekDay,
+          isRest: day.isRest,
+          estimatedDurationInSeconds: day.estimatedDurationInSeconds,
+          coverImageUrl: day.coverImageUrl,
+          exercises: day.exercises.map((exercise) => ({
+            order: exercise.order,
+            name: exercise.name,
+            sets: exercise.sets,
+            reps: exercise.reps,
+            restTimeInSeconds: exercise.restTimeInSeconds,
+          })),
+        })),
+      };
     });
   }
 }
