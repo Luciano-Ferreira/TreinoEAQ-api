@@ -4,12 +4,12 @@ import { z } from "zod";
 
 const envSchema = z.object({
   PORT: z.string().default("8080"),
-  DATABASE_URL: z.string().startsWith("postgres://"),
+  DATABASE_URL: z.string().startsWith("postgresql://"),
   BETTER_AUTH_SECRET: z.string(),
   API_BASE_URL: z.url(),
   GOOGLE_CLIENT_ID: z.string(),
   GOOGLE_CLIENT_SECRET: z.string(),
-  GOOGLE_GENERATIVE_AIAPI_KEY: z.string(),
+  GOOGLE_GENERATIVE_API_KEY: z.string(),
   OPENAI_API_KEY: z.string().optional(),
   WEB_APP_BASE_URL: z.url(),
   NODE_ENV: z
