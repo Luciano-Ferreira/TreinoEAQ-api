@@ -3,6 +3,8 @@ node_modules
 
 # build
 /dist
+/dist/*.js
+
 /build
 
 # angular cache
