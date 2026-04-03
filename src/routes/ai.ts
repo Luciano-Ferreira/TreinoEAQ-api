@@ -166,6 +166,7 @@ export const aiRoutes = async (app: FastifyInstance) => {
                     coverImageUrl: z
                       .string()
                       .url()
+                      .optional()
                       .describe(
                         "URL da imagem de capa do dia de treino. Usar as URLs de superior ou inferior conforme o foco muscular do dia.",
                       ),
@@ -174,12 +175,21 @@ export const aiRoutes = async (app: FastifyInstance) => {
                         z.object({
                           order: z
                             .number()
+                            .min(0)
                             .describe("Ordem do exercício no dia"),
-                          name: z.string().describe("Nome do exercício"),
-                          sets: z.number().describe("Número de séries"),
-                          reps: z.number().describe("Número de repetições"),
+                          name: z
+                            .string()
+                            .trim()
+                            .min(1)
+                            .describe("Nome do exercício"),
+                          sets: z.number().min(1).describe("Número de séries"),
+                          reps: z
+                            .number()
+                            .min(1)
+                            .describe("Número de repetições"),
                           restTimeInSeconds: z
                             .number()
+                            .min(0)
                             .describe(
                               "Tempo de descanso entre séries em segundos",
                             ),

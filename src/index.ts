@@ -34,7 +34,7 @@ const envToLogger = {
 };
 
 const app = Fastify({
-  logger: envToLogger[env.NODE_ENV],
+  logger: envToLogger[env.NODE_ENV] || true,
 });
 
 app.setValidatorCompiler(validatorCompiler);

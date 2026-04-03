@@ -3,7 +3,7 @@ import "dotenv/config";
 import { z } from "zod";
 
 const envSchema = z.object({
-  PORT: z.string().default("8080"),
+  PORT: z.string().default("8081"),
   DATABASE_URL: z.string().startsWith("postgresql://"),
   BETTER_AUTH_SECRET: z.string(),
   API_BASE_URL: z.url(),
@@ -17,4 +17,5 @@ const envSchema = z.object({
     .default("development"),
 });
 
+// export const env = process.env;
 export const env = envSchema.parse(process.env);

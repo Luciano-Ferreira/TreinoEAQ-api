@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": "../treinoeaq-front"
+		},
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"chat.tools.terminal.autoApprove": {
+			"pnpm": true
+		}
+	}
+}
